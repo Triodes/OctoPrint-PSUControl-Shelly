@@ -61,12 +61,13 @@ class PSUControl_Shelly(
         response = None
         try:
             if data:
-                response = requests.post(url, auth=auth, data=data)
+                response = requests.post(url, auth=auth, data=data, timeout=5)
             else:
-                response = requests.get(url, auth=auth)
+                response = requests.get(url, auth=auth, timeout=5)
         except (
                 requests.exceptions.InvalidURL,
-                requests.exceptions.ConnectionError
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout
         ):
             self._logger.error("Unable to communicate with server. Check settings.")
         except Exception:
