@@ -16,6 +16,7 @@ class PSUControl_Shelly(
     def __init__(self):
         self.config = dict()
         self.transition = False
+        self.last_state = False
 
     def get_settings_defaults(self):
         return dict(
@@ -161,7 +162,8 @@ class PSUControl_Shelly(
 
         response = self.send(url=url, data=data, auth=auth)
         if not response:
-            return False
+            self._logger.warning("Status request failed, keeping last known state ({}).".format(self.last_state))
+            return self.last_state
         json_data = response.json()
 
         status = None
@@ -175,8 +177,9 @@ class PSUControl_Shelly(
 
         if status == None:
             self._logger.error("Unable to determine status. Check settings.")
-            status = False
+            return self.last_state
 
+        self.last_state = status
         return status
 
     def on_settings_save(self, data):
